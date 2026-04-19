@@ -1,0 +1,73 @@
+---
+title: "Push code, database, and files to Acquia Cloud environments"
+description: "Use lando push to deploy local code changes to Acquia Cloud, with safe defaults that protect remote database and file data from accidental overwrites."
+---
+
+`lando push` deploys changes from your local Lando environment to Acquia Cloud. The command is designed around a safety-first model: by default it only pushes code, leaving your remote database and files untouched. This reflects the recommended workflow where code travels through version control and data changes are handled with deliberate intent.
+
+<Warning>
+  Pushing database or files to a remote environment will overwrite existing data. Use with caution and always confirm the target environment before running the command with `--database` or `--files`.
+</Warning>
+
+## Basic usage
+
+Running `lando push` with no flags pushes code to the best available non-production environment (typically `dev`) and skips the database and files entirely. You can also run it interactively to choose environments from a prompted list.
+
+```bash
+lando push
+```
+
+## Command options
+
+<ParamField path="--code" type="string">
+  The environment to push code to. Defaults to the best available non-production environment (e.g., `dev`). Accepts any non-prod environment name or `none`. Alias: `-c`.
+</ParamField>
+
+<ParamField path="--database" type="string">
+  The environment to push the local database to. Defaults to `none`. Must be set explicitly to push database changes. Alias: `-d`.
+</ParamField>
+
+<ParamField path="--files" type="string">
+  The environment to push local files to. Defaults to `none`. Must be set explicitly to push file changes. Alias: `-f`.
+</ParamField>
+
+<ParamField path="--key" type="string">
+  Your Acquia API Client ID. Overrides any cached credentials. Use together with `--secret`.
+</ParamField>
+
+<ParamField path="--secret" type="string">
+  Your Acquia API Client Secret. Required when `--key` is provided.
+</ParamField>
+
+<ParamField path="--verbose" type="boolean">
+  Run with extra verbosity to see detailed output during the push operation. Alias: `-v`.
+</ParamField>
+
+## Safety model
+
+The push command enforces two safeguards automatically:
+
+1. **Production is excluded.** The `prod` environment never appears in the interactive environment list. You cannot accidentally push to production through the normal prompt flow.
+2. **Database and files default to `none`.** Even in interactive mode, both `--database` and `--files` are pre-selected as `none`. You must actively change them to push data to a remote environment.
+
+These defaults mean that a plain `lando push` is safe to run — it will only push code.
+
+## Pushing database and files explicitly
+
+To push database or file changes to a remote environment, pass the target environment name via the relevant flag:
+
+```bash
+# Push database and files to dev
+lando push --database=dev --files=dev
+
+# Push only code to dev, explicitly skip database and files
+lando push --code=dev --database=none --files=none
+```
+
+## Best practices
+
+<Tip>
+  Use `git` for code. Committing and pushing code through version control gives you a full history, easy rollbacks, and collaboration support. Reserve `lando push --code` for quick deployments to development environments where a formal Git workflow isn't required.
+</Tip>
+
+Treat `--database` and `--files` pushes as exceptional operations. Before pushing data to any remote environment, make sure you have a backup of the remote state and that your team is aware of the change. For regular development workflows, rely on `lando pull` to keep your local environment in sync with remote data rather than pushing local data back up.

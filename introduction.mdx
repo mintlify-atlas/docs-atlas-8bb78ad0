@@ -1,0 +1,50 @@
+---
+title: "Lando Acquia Plugin: what it is and what it includes"
+description: "The official Lando plugin for Acquia Cloud — mirror your Acquia stack locally, pull and push data seamlessly, and access built-in Acquia CLI tooling."
+---
+
+The Lando Acquia plugin is the official integration between [Lando](https://lando.dev) and [Acquia Cloud](https://www.acquia.com/), the enterprise digital experience platform built on Drupal. Instead of developing against a remote environment, you get a local stack that closely mirrors what Acquia runs in production — the same PHP version, database engine, caching layer, and CLI tools — so that what works locally works on Acquia.
+
+## What the plugin does
+
+When you initialize a project with the Acquia recipe, Lando authenticates with the Acquia Cloud API, reads your application's configuration, and generates a `Landofile` tailored to your site. From there you can start a full local environment in one command, pull your live database and files down for realistic local testing, and push changes back when you're ready to deploy.
+
+## Prerequisites
+
+Before using the Acquia plugin, make sure you have:
+
+- **Lando 3.0.8 or later** installed — the plugin ships with Lando by default. See the [installation guide](/installation) if you need to verify or manually install it.
+- **An Acquia Cloud account** with at least one application. Sign up at [id.acquia.com](https://id.acquia.com/signin/register) if you don't have one.
+- **An Acquia Cloud API token** (key and secret) — generate one at [cloud.acquia.com/a/profile/tokens](https://cloud.acquia.com/a/profile/tokens).
+
+## What's included
+
+Every Acquia project initialized with Lando gets the following stack:
+
+| Service | Version |
+|---|---|
+| Apache | 2.4 |
+| PHP | 8.3 (matches your Acquia environment) |
+| MySQL | 5.7 or 8.0 |
+| Memcached | 1.6 |
+| MailHog | Latest |
+| acli | Latest (configurable) |
+| drush | 8.4.10 (configurable) |
+| Composer | 2 (configurable) |
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Get started" icon="rocket" href="/getting-started">
+    Initialize your Acquia project with Lando and start developing locally in minutes.
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/configuration">
+    Customize PHP versions, database engines, Composer, xdebug, and more.
+  </Card>
+  <Card title="Syncing data" icon="arrows-rotate" href="/syncing/overview">
+    Pull code, databases, and files from Acquia Cloud — or push your changes back up.
+  </Card>
+  <Card title="Tooling reference" icon="terminal" href="/tooling">
+    Use drush, acli, composer, php, and mysql as first-class `lando` commands.
+  </Card>
+</CardGroup>

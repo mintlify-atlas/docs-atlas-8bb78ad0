@@ -1,0 +1,75 @@
+---
+title: "Enable and configure xdebug for PHP debugging in Lando"
+description: "Configure xdebug in your Lando Acquia environment and connect it to PhpStorm or VS Code for step-through PHP debugging on port 9003."
+---
+
+The Acquia recipe exposes an `xdebug` configuration option that passes directly through to the underlying PHP service. Enabling it installs and configures the xdebug PHP extension inside your `appserver` container, allowing you to set breakpoints and step through code with a compatible IDE.
+
+## Enabling xdebug
+
+Set `xdebug: true` in the `config` block of your Landofile:
+
+```yaml
+recipe: acquia
+config:
+  xdebug: true
+```
+
+Then rebuild your environment to apply the change:
+
+```bash
+lando rebuild
+```
+
+<Note>
+  You must run `lando rebuild`, not `lando restart`. A restart reuses the existing container without re-running the build steps that install and configure xdebug.
+</Note>
+
+<Warning>
+  Enabling xdebug can noticeably slow down PHP execution. Disable it when you are not actively debugging.
+</Warning>
+
+## Disabling xdebug
+
+Set `xdebug: false` and rebuild:
+
+```yaml
+recipe: acquia
+config:
+  xdebug: false
+```
+
+```bash
+lando rebuild
+```
+
+## xdebug configuration
+
+The `xdebug` key is a passthrough to the Lando PHP service. For advanced configuration — such as setting specific xdebug modes (`debug`, `profile`, `coverage`) or overriding `xdebug.ini` settings — refer to the [PHP service xdebug documentation](https://docs.lando.dev/plugins/php/config.html#configuring-xdebug).
+
+## IDE setup
+
+Both PhpStorm and VS Code support xdebug over the default port `9003`.
+
+**PhpStorm:** Go to **Settings → PHP → Debug** and confirm the Xdebug port is set to `9003`. Enable "Start Listening for PHP Debug Connections" in the toolbar, then trigger a request from your browser or CLI.
+
+**VS Code:** Install the [PHP Debug extension](https://marketplace.visualstudio.com/items?itemName=xdebug.php-debug) and add a launch configuration to `.vscode/launch.json`:
+
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Listen for Xdebug",
+      "type": "php",
+      "request": "launch",
+      "port": 9003,
+      "pathMappings": {
+        "/app": "${workspaceFolder}"
+      }
+    }
+  ]
+}
+```
+
+The `pathMappings` entry maps `/app` inside the container to your local project root so breakpoints align with the correct source files.

@@ -1,0 +1,60 @@
+---
+title: "Install, update, and verify the Lando Acquia plugin"
+description: "The Acquia plugin ships with Lando by default since version 3.0.8. Learn how to verify, manually install, pin a version, and update the plugin."
+---
+
+The Lando Acquia plugin (`@lando/acquia`) is bundled with Lando by default starting from version 3.0.8. If you installed Lando through any of the standard installation pathways — the installer packages, Homebrew, or a manual download — you most likely already have the plugin. You only need to install it manually if you want a specific version or the latest development build.
+
+## Default installation
+
+If you are running Lando 3.0.8 or later, the Acquia plugin is already installed. Verify it is present by running:
+
+```bash
+lando config --path plugins
+```
+
+Look for `@lando/acquia` in the output. The command also shows the path where the plugin is loaded from, which is useful when you have both a global install and a locally overridden version.
+
+## Manual installation
+
+Use the `lando plugin-add` command to install the plugin manually, upgrade to the latest version, or pin a specific release.
+
+<CodeGroup>
+
+```bash Latest version
+lando plugin-add @lando/acquia
+```
+
+```bash Specific version
+lando plugin-add @lando/acquia@1.8.1
+```
+
+</CodeGroup>
+
+<Note>
+  Replace `1.8.1` with whichever release you need. You can find all available releases on the [GitHub releases page](https://github.com/lando/acquia/releases).
+</Note>
+
+## Updating
+
+To update the Acquia plugin along with Lando itself and any other installed plugins, run:
+
+```bash
+lando update
+```
+
+This command checks for newer versions of Lando core and all registered plugins, then applies available updates. See the [update documentation](https://docs.lando.dev/cli/update.html) for additional options.
+
+## Verifying the installation
+
+After installing or updating, confirm the plugin is active and check which version is loaded:
+
+```bash
+lando config --path plugins
+```
+
+The output lists every registered plugin by name and shows its source path. Confirm that `@lando/acquia` appears in the list. If you installed a specific version, the path will reflect the version you installed.
+
+<Tip>
+  If you have both a system-level and a project-level plugin install, `lando config --path plugins` shows which one takes precedence so you can resolve any conflicts.
+</Tip>

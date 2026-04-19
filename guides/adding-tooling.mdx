@@ -1,0 +1,83 @@
+---
+title: "Add custom tooling commands to your Acquia project"
+description: "Extend your Lando Acquia environment with custom lando commands by adding tooling to your Landofile — no extra scripts or wrappers required."
+---
+
+Lando lets you define custom commands that run inside your containers, making them available as `lando <command>` from your project directory. This is useful for wrapping tools like `npm`, `yarn`, or custom scripts so your whole team runs them consistently through Lando, without needing to install anything extra on the host machine.
+
+## Understanding Lando tooling
+
+Tooling entries in your Landofile map a `lando` subcommand to a shell command that runs inside a specific service container. When you run `lando npm install`, for example, Lando executes `npm install` inside the container you've designated — with all the right paths, environment variables, and service connections already in place.
+
+Tooling is defined under the top-level `tooling` key in your Landofile, alongside `recipe` and `config`.
+
+## Adding a simple command
+
+To add `lando npm` to your project, extend your Landofile with a `tooling` block:
+
+```yaml
+name: mysite
+recipe: acquia
+config:
+  php: '8.3'
+
+tooling:
+  npm:
+    service: appserver
+    cmd: npm
+```
+
+After saving, run `lando rebuild` to make the new command available, then use it like any other Lando command:
+
+```bash
+lando npm install
+lando npm run build
+```
+
+<Tip>
+  Run `lando --help` after adding tooling to see all available commands listed with their descriptions.
+</Tip>
+
+## Adding a command with arguments
+
+Lando passes any arguments and flags you type after the command name straight through to the underlying shell command. No extra configuration is needed:
+
+```yaml
+tooling:
+  yarn:
+    service: appserver
+    cmd: yarn
+    description: Run yarn commands in the appserver
+```
+
+With this in place, `lando yarn add lodash --dev` becomes `yarn add lodash --dev` inside the container.
+
+## Overriding built-in commands
+
+You can override commands that the Acquia recipe already provides, such as `drush`, by redefining them in your `tooling` block. This lets you add default flags or point to a different binary:
+
+```yaml
+tooling:
+  drush:
+    service: appserver
+    cmd: drush --root=/app/docroot
+    description: Run drush with the project root set explicitly
+```
+
+Your override takes precedence over the recipe's default tooling definition.
+
+## Running scripts
+
+If you have a shell script in your project, you can expose it as a `lando` command by setting `cmd` to its path inside the container:
+
+```yaml
+tooling:
+  deploy:
+    service: appserver
+    cmd: /app/scripts/deploy.sh
+    description: Run the project deploy script
+```
+
+The script runs inside the container where all your services and environment variables are available.
+
+For a full reference of tooling options — including user overrides, environment variables, and multi-service commands — see the [Lando tooling documentation](https://docs.lando.dev/landofile/tooling.html).

@@ -1,0 +1,233 @@
+---
+title: "Lando Acquia tooling: complete CLI commands reference"
+description: "Reference for every lando command in the Acquia recipe — acli, Drush, Composer, database import/export, MySQL shell, and pull/push syncing."
+---
+
+The Acquia Lando recipe proxies a set of CLI commands directly into the appserver container, so you can run `acli`, `drush`, `composer`, and other tools without installing them on your host machine or managing PHP versions locally. Every `lando <command>` listed below is available automatically once your Acquia Lando environment is running.
+
+## Available commands
+
+```bash
+lando acli              Runs acli commands
+lando composer          Runs composer commands
+lando db-export [file]  Exports database from a database service to a file
+lando db-import <file>  Imports a dump file into a database service
+lando drush             Runs drush commands
+lando mysql             Drops into a MySQL shell on a database service
+lando php               Runs php commands
+lando pull              Pull code, database and/or files from Acquia
+lando push              Push code, database and/or files to Acquia
+lando version           Displays the lando version
+```
+
+## Command reference
+
+### lando acli
+
+Runs Acquia CLI commands inside the appserver container. `acli` is installed automatically during `lando start` or `lando rebuild` according to the `acli_version` setting in your Landofile.
+
+```bash
+# Authenticate with Acquia Cloud
+lando acli auth:login
+
+# Pull the database from Acquia
+lando acli pull:db
+
+# Pull files from Acquia
+lando acli pull:files
+
+# Check acli version
+lando acli --version
+```
+
+### lando composer
+
+Runs Composer commands inside the appserver. The Composer version is determined by the `composer_version` config option (defaults to `2`).
+
+```bash
+# Install dependencies
+lando composer install
+
+# Add a Drupal package
+lando composer require "drupal/search_api_acquia ~1.0" --prefer-dist
+
+# Add a custom Composer repository
+lando composer config repositories.drupal composer https://packages.drupal.org/8
+
+# Update all packages
+lando composer update
+```
+
+### lando db-export
+
+Exports the database from the `database` service to a file. If you omit the filename, Lando generates one automatically. The `--host` option lets you target a different database service.
+
+```bash
+# Export to an auto-generated file
+lando db-export
+
+# Export to a specific file
+lando db-export my-backup.sql.gz
+
+# Export to stdout
+lando db-export --stdout
+```
+
+### lando db-import
+
+Imports a SQL dump file into the `database` service. The file can be a plain `.sql` file or a compressed `.sql.gz` archive.
+
+```bash
+# Import a dump file
+lando db-import my-backup.sql.gz
+
+# Import without wiping the existing database first
+lando db-import my-backup.sql.gz --no-wipe
+```
+
+### lando drush
+
+Runs Drush commands inside the appserver. The `DRUSH_OPTIONS_URI` environment variable is set automatically so Drush can generate correct URLs for your local site.
+
+```bash
+# Clear all caches
+lando drush cr
+
+# Generate a one-time login link
+lando drush uli
+
+# Check site status
+lando drush status
+
+# Run database updates
+lando drush updb
+```
+
+### lando mysql
+
+Opens an interactive MySQL shell connected to the `database` service as the `root` user. Useful for running raw SQL queries or inspecting the database schema.
+
+```bash
+# Drop into the MySQL shell
+lando mysql
+
+# Target a different database service
+lando mysql --host my-other-db
+```
+
+### lando php
+
+Runs PHP from the command line inside the appserver. Useful for running scripts or checking PHP configuration.
+
+```bash
+# Check the PHP version
+lando php --version
+
+# Run a PHP script
+lando php scripts/my-script.php
+
+# Check loaded extensions
+lando php -m
+```
+
+### lando pull
+
+Pulls code, database, and/or files from your Acquia Cloud environment to your local Lando environment. This command opens an interactive prompt that lets you choose which components to sync.
+
+See [pulling from Acquia](/syncing/pulling) for full documentation.
+
+```bash
+lando pull
+```
+
+### lando push
+
+Pushes code, database, and/or files from your local Lando environment up to your Acquia Cloud environment. This command opens an interactive prompt that lets you choose which components to sync.
+
+See [pushing to Acquia](/syncing/pushing) for full documentation.
+
+```bash
+lando push
+```
+
+### lando version
+
+Displays the installed Lando version. Useful for troubleshooting and reporting issues.
+
+```bash
+lando version
+```
+
+## Common acli commands
+
+<Note>
+  You must authenticate with `lando acli auth:login` before most `acli` commands will work. Your credentials are cached and reused across rebuilds.
+</Note>
+
+```bash
+# Authenticate with Acquia Cloud
+lando acli auth:login
+
+# Pull the database from a remote Acquia environment
+lando acli pull:db
+
+# Pull files from a remote Acquia environment
+lando acli pull:files
+
+# Run Acquia build scripts
+lando acli pull:run-scripts
+
+# List available environments for your application
+lando acli remote:aliases:list
+```
+
+## Common drush commands
+
+```bash
+# Clear all Drupal caches
+lando drush cr
+
+# Generate a one-time login link (works for any user)
+lando drush uli
+
+# Apply pending database updates
+lando drush updb
+
+# Import configuration from the filesystem
+lando drush cim
+
+# Export configuration to the filesystem
+lando drush cex
+
+# Check the overall site status
+lando drush status
+```
+
+## Composer usage
+
+Use `lando composer` in place of a locally installed `composer` binary. The Composer version inside the appserver is controlled by the `composer_version` config key.
+
+```bash
+# Install all project dependencies (typical first step)
+lando composer install
+
+# Add a Drupal contrib module
+lando composer require drupal/pathauto
+
+# Add a specific version constraint
+lando composer require "drupal/search_api_acquia ~1.0" --prefer-dist
+
+# Add a custom Packagist repository before requiring packages
+lando composer config repositories.drupal composer https://packages.drupal.org/8
+lando composer require "drupal/search_api_acquia ~1.0" --prefer-dist
+
+# Update a single package
+lando composer update drupal/pathauto
+
+# Remove a package
+lando composer remove drupal/pathauto
+```
+
+<Tip>
+  If you switch between Composer 1 and Composer 2 using the `composer_version` config option, run `lando rebuild` to apply the change, and then run `lando composer install` to regenerate the autoloader and lock file.
+</Tip>

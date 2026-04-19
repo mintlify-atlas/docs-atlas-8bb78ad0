@@ -1,0 +1,149 @@
+---
+title: "Acquia local stack: services, components, and env vars"
+description: "Explore services the Acquia Lando plugin provisions locally — Apache, PHP, MySQL or PostgreSQL, Memcached, and MailHog — and how they map to production."
+---
+
+The Acquia Lando plugin spins up a set of Docker containers that closely approximate the Acquia Cloud production environment on your local machine. The goal is to make local development as faithful to production as possible, so that what works locally should also work on Acquia. The stack ships with sensible defaults for all services, and you can adjust versions or disable optional services through your Landofile's `config` block.
+
+<Note>
+  The Acquia platform evolves over time. The plugin tracks common Acquia configurations but may not cover every possible combination. If you notice a gap, consider contributing to the plugin repository.
+</Note>
+
+## Web server (appserver)
+
+The appserver runs Apache 2.4 with PHP. The webroot is fixed at `docroot/` inside your project, which matches Acquia's expected directory layout. SSL is enabled by default, and the appserver is accessible at `https://<appname>.lndo.site`.
+
+The PHP version defaults to `8.3` and can be changed using the `php` config key:
+
+```yaml
+recipe: acquia
+config:
+  php: '8.1'
+```
+
+The following environment variables are automatically set inside the appserver container:
+
+| Variable | Value |
+|---|---|
+| `AH_SITE_UUID` | Value of `ah_application_uuid` from your Landofile |
+| `AH_SITE_GROUP` | Value of `ah_site_group` from your Landofile |
+| `AH_SITE_ENVIRONMENT` | `LANDO` |
+| `ACLI_DB_HOST` | `database` |
+| `ACLI_DB_USER` | `acquia` |
+| `ACLI_DB_PASSWORD` | `acquia` |
+| `ACLI_DB_NAME` | `acquia` |
+| `DRUSH_OPTIONS_URI` | Derived from proxy URL, or your `drush_uri` setting |
+| `SIMPLETEST_BASE_URL` | `https://appserver` (or `https://appserver_nginx` if using Nginx) |
+| `SIMPLETEST_DB` | `mysql://acquia:acquia@database/acquia` |
+
+`SIMPLETEST_BASE_URL` and `SIMPLETEST_DB` are set automatically to support Drupal's SimpleTest and PHPUnit testing infrastructure without additional configuration.
+
+## Database
+
+The database service runs MySQL and is available to all other services in the stack using the hostname `database`. The recipe uses MySQL 5.7 by default, which matches the most common Acquia Cloud configuration. You can switch to MySQL 8.0 using the `database` config key.
+
+```yaml
+recipe: acquia
+config:
+  database: mysql:8.0
+```
+
+<Info>
+  Default database credentials:
+
+  - **Database:** `acquia`
+  - **Username:** `acquia`
+  - **Password:** `acquia`
+  - **Host:** `database`
+  - **Port:** `3306`
+</Info>
+
+Acquia Cloud environments typically use either MySQL 5.7 or MySQL 8.0. Matching your local database version to your Acquia Cloud environment reduces the chance of compatibility issues.
+
+## PostgreSQL (alternative database)
+
+The plugin also supports PostgreSQL as an alternative to MySQL. When you set `database` to a `postgres` variant in your Landofile, the recipe starts a PostgreSQL container instead of MySQL, and the `lando mysql` command is replaced with `lando psql`.
+
+```yaml
+recipe: acquia
+config:
+  database: postgres:14
+```
+
+<Info>
+  PostgreSQL connection details (when enabled):
+
+  - **Database:** `acquia`
+  - **Username:** `acquia`
+  - **Password:** `acquia`
+  - **Host:** `database`
+  - **Port:** `5432`
+</Info>
+
+<Note>
+  Acquia Cloud production environments use MySQL. PostgreSQL support is provided for projects with specific requirements, but it is not the standard Acquia Cloud configuration.
+</Note>
+
+## Memcached (cache)
+
+When `cache` is `true` (the default), the plugin starts a Memcached 1.6 container named `cache`. Your application can connect to it using the hostname `cache` on port `11211`, the same way Acquia Cloud applications connect to Memcached in production.
+
+<Info>
+  Memcached connection details:
+
+  - **Host:** `cache`
+  - **Port:** `11211`
+  - **Version:** `1.6`
+</Info>
+
+To disable Memcached and skip starting the container:
+
+```yaml
+recipe: acquia
+config:
+  cache: false
+```
+
+<Warning>
+  If your application code references Memcached and you disable the `cache` service, you will see connection errors at runtime. Only disable this service if your project does not depend on it.
+</Warning>
+
+## MailHog (inbox)
+
+When `inbox` is `true` (the default), the plugin starts a MailHog container that intercepts all outgoing email sent from the appserver. Instead of emails being delivered to real recipients, they are captured and made available through a web UI at:
+
+```
+https://inbox.<appname>.lndo.site
+```
+
+This makes it easy to test email flows — password resets, notifications, and so on — without sending real email.
+
+To disable MailHog:
+
+```yaml
+recipe: acquia
+config:
+  inbox: false
+```
+
+## Disabling optional services
+
+You can disable both optional services at once to get a minimal stack for projects that don't require them:
+
+```yaml
+recipe: acquia
+config:
+  # Disable Memcached
+  cache: false
+
+  # Disable MailHog
+  inbox: false
+```
+
+Disabling optional services reduces the number of containers Lando starts and can make `lando start` noticeably faster on slower machines.
+
+## Unsupported services
+
+<Note>
+  Acquia Solr (versions 3, 4, and 7) is not currently supported by the Lando Acquia plugin. If your project requires Solr locally, you will need to add it as a custom service in your Landofile using the `services` override block.
+</Note>

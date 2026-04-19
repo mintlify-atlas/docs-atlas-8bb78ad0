@@ -1,0 +1,71 @@
+---
+title: "Pull code, database, and files from Acquia Cloud"
+description: "Use lando pull to import code, a database snapshot, and files from any Acquia Cloud environment directly into your local Lando site."
+---
+
+`lando pull` fetches assets from Acquia Cloud and imports them into your running local environment. You can pull any combination of code, a database export, and remote files — or skip any component you don't need. This makes it easy to start a working session with an accurate copy of a remote environment's state.
+
+## Basic usage
+
+Running `lando pull` with no flags starts an interactive session. Lando prompts you three times — once for code, once for the database, and once for files — showing a list of your Acquia Cloud environments for each. Select an environment or choose `none` to skip that component. The `dev` environment is pre-selected as the default for all three prompts.
+
+```bash
+lando pull
+```
+
+## Command options
+
+<ParamField path="--code" type="string">
+  The environment from which to pull code. Accepts any environment name (e.g., `dev`, `test`) or `none` to skip the code pull. Alias: `-c`.
+</ParamField>
+
+<ParamField path="--database" type="string">
+  The environment from which to pull the database. Accepts any environment name or `none`. Alias: `-d`.
+</ParamField>
+
+<ParamField path="--files" type="string">
+  The environment from which to pull files. Accepts any environment name or `none`. Alias: `-f`.
+</ParamField>
+
+<ParamField path="--key" type="string">
+  Your Acquia API Client ID. Overrides any cached credentials. Use this together with `--secret` to authenticate with a specific key pair.
+</ParamField>
+
+<ParamField path="--secret" type="string">
+  Your Acquia API Client Secret. Required when `--key` is provided.
+</ParamField>
+
+<ParamField path="--verbose" type="boolean">
+  Run with extra verbosity to see detailed output during the pull operation. Alias: `-v`.
+</ParamField>
+
+## Skipping components
+
+Pass `none` as the value for any component you want to skip. This lets you pull only what you need without going through the interactive prompts.
+
+```bash
+# Pull everything interactively
+lando pull
+
+# Skip the code merge, pull database and files interactively
+lando pull --code=none
+
+# Pull only the database from dev, skip code and files
+lando pull --code=none --database=dev --files=none
+```
+
+## Using specific credentials
+
+If you need to authenticate with a different Acquia API key pair than the one cached locally — for example in CI or when working across multiple Acquia accounts — pass `--key` and `--secret` directly:
+
+```bash
+lando pull --key "$ACQUIA_KEY" --secret "$ACQUIA_SECRET"
+```
+
+<Tip>
+  Store your credentials in environment variables rather than typing them directly in the shell to avoid leaking them in your terminal history.
+</Tip>
+
+## Troubleshooting
+
+If `lando pull` produces a database import error, consult the [manually importing databases](/guides/manually-importing-databases) guide for step-by-step instructions on importing a database dump by hand.

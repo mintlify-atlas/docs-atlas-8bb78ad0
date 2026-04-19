@@ -1,0 +1,56 @@
+---
+title: "Manually import databases and files into Lando Acquia"
+description: "Step-by-step instructions for importing a database or files into your Lando Acquia environment when lando pull is unavailable or you need a specific backup."
+---
+
+The `lando pull` command handles most database and file sync scenarios, but there are times when you need more control — for example, when `lando pull` fails due to a connectivity issue, when you need to restore from a specific backup file, or when you're setting up from a SQL dump provided by a team member. This guide walks through the manual options available to you.
+
+<Tip>
+  Run `lando info` before importing to confirm the name of your database service. The default is `database`, but it's worth verifying if you've customized your stack.
+</Tip>
+
+## Import a database backup
+
+If you have a database dump file (plain `.sql` or compressed `.sql.gz`), use the built-in `db-import` command:
+
+```bash
+lando db-import database.sql.gz
+```
+
+Lando handles decompression automatically for gzipped files. By default, `db-import` targets the `database` service and wipes the existing data before importing. You can pass `--no-wipe` to skip the wipe step:
+
+```bash
+lando db-import database.sql.gz --no-wipe
+```
+
+For full details on flags and options, see the [lando db-import documentation](https://docs.lando.dev/guides/db-import.html).
+
+## Use acli directly
+
+If you have valid Acquia credentials configured, you can pull a database directly from your Acquia Cloud environment using the bundled Acquia CLI:
+
+```bash
+lando acli pull:db
+```
+
+This downloads and imports the database in one step without needing a local dump file.
+
+## Import files manually
+
+To sync files from your Acquia Cloud environment without going through `lando pull`, use:
+
+```bash
+lando acli pull:files
+```
+
+This pulls the files directory from the remote environment into your local app.
+
+## Import from a SQL dump
+
+If you have a raw SQL dump and want to pipe it directly into MySQL, use the `lando mysql` tooling:
+
+```bash
+lando mysql acquia < dump.sql
+```
+
+This passes the dump straight to the MySQL CLI connected to the `acquia` database. Use this pattern when you need low-level control over the import, such as importing into a specific schema or running the import without the wipe behavior of `db-import`.

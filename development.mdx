@@ -1,94 +1,180 @@
 ---
-title: 'Development'
-description: 'Preview changes locally to update your docs'
+title: 'Contributing to the Lando Acquia plugin: developer guide'
+description: 'Learn how to set up a development environment, run unit and integration tests, write documentation, and publish releases of the Lando Acquia plugin.'
 ---
 
-<Info>
-  **Prerequisites**:
-  - Node.js version 19 or higher
-  - A docs repository with a `docs.json` file
-</Info>
+This guide is for developers who want to contribute to the Lando Acquia plugin itself — whether that means fixing bugs, adding features, improving tests, or updating documentation.
 
-Follow these steps to install and run Mintlify on your operating system.
+## Requirements
+
+Before you start, make sure you have the following installed:
+
+- [Lando 3.21.0+](https://docs.lando.dev/getting-started/installation.html), preferably [from source](https://docs.lando.dev/install/source.html)
+- [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)
+- [Node 20](https://nodejs.org/dist/latest-v20.x/)
+
+## Installation
 
 <Steps>
-<Step title="Install the Mintlify CLI">
-
-```bash
-npm i -g mint
-```
-</Step>
-
-<Step title="Preview locally">
-
-Navigate to your docs directory where your `docs.json` file is located, and run the following command:
-
-```bash
-mint dev
-```
-
-A local preview of your documentation will be available at `http://localhost:3000`.
-
-</Step>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/lando/acquia.git && cd acquia
+    ```
+  </Step>
+  <Step title="Install dependencies">
+    ```bash
+    npm install
+    ```
+  </Step>
 </Steps>
 
-## Custom ports
+## Working with examples
 
-By default, Mintlify uses port 3000. You can customize the port Mintlify runs on by using the `--port` flag. For example, to run Mintlify on port 3333, use this command:
+The `examples/` directory contains working Lando apps you can use during development. Each example is a fully functional Lando application that exercises different aspects of the plugin.
+
+<Note>
+  When developing, always use examples from the `examples/` folder with the local plugin override.
+</Note>
+
+Every example app includes the following in its Landofile:
+
+```yaml
+plugins:
+  "@lando/acquia": ../..
+```
+
+This tells Lando to load the local source version of `@lando/acquia` instead of the globally installed stable release. This isolates your development work and prevents it from affecting other apps on your machine.
+
+If you want to test against an existing Lando app outside the repo, you can temporarily point it at your local clone:
+
+```yaml
+plugins:
+  "@lando/acquia": /path/to/plugin
+```
+
+The available example apps are:
+
+- `acquia-8.2`
+- `acquia-8.3`
+- `acquia-8.4`
+- `acquia-8.5`
+- `acquia-custom`
+- `acquia-default`
+- `acquia-xdebug`
+- `acquia-drush-uri`
+
+Whether you are working from an existing example or a new one, update or add tests as you go.
+
+## Running unit tests
+
+Unit-testable code lives in `lib/`, with corresponding tests in `test/` following the naming convention `FILE-BEING-TESTED.spec.js`. For example:
 
 ```bash
-mint dev --port 3333
+./
+|-- lib
+    |-- stuff.js
+|-- test
+    |-- stuff.spec.js
 ```
 
-If you attempt to run Mintlify on a port that's already in use, it will use the next available port:
-
-```md
-Port 3000 is already in use. Trying 3001 instead.
-```
-
-## Mintlify versions
-
-Please note that each CLI release is associated with a specific version of Mintlify. If your local preview does not align with the production version, please update the CLI:
+Run the unit test suite with:
 
 ```bash
-npm mint update
+npm run test:unit
 ```
 
-## Validating links
+## Running Leia integration tests
 
-The CLI can assist with validating links in your documentation. To identify any broken links, use the following command:
+End-to-end testing uses [Leia](https://github.com/lando/leia), a testing framework built specifically for Lando. Leia reads markdown files and executes shell commands defined in code blocks under specific section headers. Here is an example test file:
+
+```markdown
+Start up tests
+--------------
+
+# Should start up successfully
+lando start
+
+Verification commands
+---------------------
+
+# Should be able to connect to all mysql relationships
+lando mysql acquia -e "show tables;"
+
+Destroy tests
+-------------
+
+# Should be able to destroy our app
+lando destroy -y
+```
+
+The `Start up tests` section runs before the main tests, `Verification commands` is the required body of the test suite, and `Destroy tests` handles teardown.
+
+The READMEs inside each `examples/` subdirectory are Leia test files. Run them with:
 
 ```bash
-mint broken-links
+# Run all integration tests
+npm run test:leia
+
+# Run tests for a single example
+npx leia examples/acquia-default/README.md -c 'Destroy tests'
 ```
 
-## Deployment
+If you add a new example, register it in the appropriate GitHub Actions workflow by adding the path to `jobs.leia-tests.strategy.matrix.leia-test`:
 
-If the deployment is successful, you should see the following:
+```yaml
+jobs:
+  leia-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        leia-test:
+          - examples/acquia-default
+          - examples/acquia-custom
+```
 
-<Frame>
-  <img src="/images/checks-passed.png" alt="Screenshot of a deployment confirmation message that says All checks have passed." style={{ borderRadius: '0.5rem' }} />
-</Frame>
+## Documentation
 
-## Code formatting
+To preview or build the docs site locally after cloning and installing the project:
 
-We suggest using extensions on your IDE to recognize and format MDX. If you're a VSCode user, consider the [MDX VSCode extension](https://marketplace.visualstudio.com/items?itemName=unifiedjs.vscode-mdx) for syntax highlighting, and [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) for code formatting.
+```bash
+# Launch the local docs site with live reload
+npm run docs:dev
 
-## Troubleshooting
+# Build the docs for production
+npm run docs:build
+```
 
-<AccordionGroup>
-  <Accordion title='Error: Could not load the "sharp" module using the darwin-arm64 runtime'>
+The docs use [VitePress](https://vitepress.dev/) with a custom Lando theme.
 
-    This may be due to an outdated version of node. Try the following:
-    1. Remove the currently-installed version of the CLI: `npm remove -g mint`
-    2. Upgrade to Node v19 or higher.
-    3. Reinstall the CLI: `npm i -g mint`
-  </Accordion>
+## Releasing
 
-  <Accordion title="Issue: Encountering an unknown error">
-  
-    Solution: Go to the root of your device and delete the `~/.mintlify` folder. Then run `mint dev` again.
-  </Accordion>
-</AccordionGroup>
+To publish a new version, [create a release on GitHub](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository). The GitHub Actions release workflow automatically prepares the build and publishes it to npm.
 
-Curious about what changed in the latest CLI version? Check out the [CLI changelog](https://www.npmjs.com/package/mintlify?activeTab=versions).
+- **Pre-release** (pre-release checkbox checked): published to npm with the `edge` tag
+- **Stable release** (pre-release checkbox unchecked): published to npm with the `latest` tag
+
+Use a semantic version as the release title, for example `v0.8.0`.
+
+```bash
+# Install the latest stable release
+npm install @lando/acquia
+
+# Install the latest pre-release
+npm install @lando/acquia@edge
+```
+
+Note that toggling the pre-release checkbox after a release is created does not trigger a new publish or promote an `edge` release to `latest`. Create a new release to promote.
+
+## Linting
+
+Run the linter to check for code style issues:
+
+```bash
+npm run lint
+```
+
+Automatically fix fixable issues with:
+
+```bash
+npm run lint:fix
+```

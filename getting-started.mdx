@@ -1,0 +1,95 @@
+---
+title: "Get started with Lando for Acquia Cloud development"
+description: "Initialize a local Acquia Cloud environment with Lando — whether you're cloning from Acquia or starting from existing local code."
+---
+
+The Acquia recipe supports two initialization paths: you can let Lando authenticate with Acquia Cloud and clone your application code automatically, or you can point Lando at code you already have checked out locally. Either way, the result is the same — a `Landofile` that describes your Acquia environment and a running local stack that mirrors Acquia Cloud.
+
+<Note>
+  You need an Acquia Cloud API token (key and secret) to authenticate with Acquia Cloud during `lando init`. Generate one at [cloud.acquia.com/a/profile/tokens](https://cloud.acquia.com/a/profile/tokens) before you begin.
+</Note>
+
+<Steps>
+  <Step title="Install Lando">
+    Download and install Lando 3.0.8 or later by following the [Lando installation guide](https://docs.lando.dev/getting-started/installation.html). The Acquia plugin is included by default — no separate install step required.
+  </Step>
+
+  <Step title="Initialize your project">
+    Create an empty directory for your project and run `lando init` with the Acquia source. Lando will prompt you to select an API token and application.
+
+    ```bash
+    # Create and enter an empty directory
+    mkdir myproject && cd myproject
+
+    # Authenticate with Acquia and clone your code
+    lando init --source acquia
+    ```
+
+    The interactive prompts will ask you to:
+
+    1. Select or enter your Acquia API token key
+    2. Enter your Acquia API token secret
+    3. Choose which Acquia application to use
+
+    Lando then clones your application code and generates a `Landofile` configured to match your Acquia environment's PHP version and database settings.
+
+    **Already have your code locally?** Skip the clone and point Lando at your existing checkout instead:
+
+    ```bash
+    cd /path/to/your/acquia/repo
+
+    lando init \
+      --source cwd \
+      --recipe acquia
+    ```
+  </Step>
+
+  <Step title="Start the environment">
+    Boot the full local stack. Lando starts Apache, PHP, MySQL, Memcached, and MailHog — all matched to your Acquia Cloud configuration.
+
+    ```bash
+    lando start
+    ```
+
+    On first start, Lando also installs `acli` and runs any Acquia build scripts configured for your application.
+  </Step>
+
+  <Step title="Pull your database and files">
+    Import your database and files from any Acquia Cloud environment. Lando presents an interactive menu to select which environment (dev, staging, prod) and what to pull.
+
+    ```bash
+    lando pull
+    ```
+
+    You can pull code, the database, and uploaded files independently — or all at once.
+  </Step>
+
+  <Step title="Access your site">
+    Once the environment is running and data is imported, open your site in a browser. Use `lando info` to find the exact URLs for all services.
+
+    ```bash
+    lando info
+    ```
+
+    <Tip>
+      `lando info` shows URLs for your web server, MailHog inbox, and any other proxied services. Bookmark the appserver URL for your local site.
+    </Tip>
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Configuration" icon="sliders" href="/configuration">
+    Pin a specific PHP version, switch between MySQL 5.7 and 8.0, configure Composer, and enable xdebug.
+  </Card>
+  <Card title="Syncing data" icon="arrows-rotate" href="/syncing/overview">
+    Learn how `lando pull` and `lando push` work in detail, including environment selection and partial syncs.
+  </Card>
+  <Card title="Tooling reference" icon="terminal" href="/tooling">
+    Run drush, acli, composer, php, and mysql directly through Lando tooling commands.
+  </Card>
+  <Card title="Guides" icon="book-open" href="/guides/connecting-database">
+    Step-by-step guides for common tasks like connecting a database client or enabling xdebug.
+  </Card>
+</CardGroup>

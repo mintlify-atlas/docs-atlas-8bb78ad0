@@ -1,0 +1,92 @@
+{
+  "projectType": "framework",
+  "projectName": "Lando Acquia Plugin",
+  "projectDescription": "The official Lando plugin that provides a tight local development integration with Acquia Cloud, mimicking Acquia's stack and enabling seamless pull/push of code, databases, and files.",
+  "theme": "aspen",
+  "primaryColor": "#dc4494",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started",
+              "installation"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration",
+              "services",
+              "tooling"
+            ]
+          },
+          {
+            "group": "Syncing Data",
+            "pages": [
+              "syncing/overview",
+              "syncing/pulling",
+              "syncing/pushing"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/connecting-database",
+              "guides/manually-importing-databases",
+              "guides/adding-tooling",
+              "guides/xdebug"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "development",
+              "support"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Closely mimics Acquia Cloud stack locally (Apache, PHP, MySQL, Memcached, MailHog)",
+    "lando init --source acquia for one-command project setup",
+    "lando pull to import code, database, and files from Acquia Cloud",
+    "lando push to deploy changes back to Acquia Cloud environments",
+    "Pre-installed acli (Acquia CLI) and drush tooling",
+    "Composer 1/2 support with configurable versions",
+    "xdebug integration for PHP debugging",
+    "Interactive environment selection for pull/push operations"
+  ],
+  "publicApiSurface": [
+    "lando init --source acquia",
+    "lando start",
+    "lando pull [--code] [--database] [--files] [--key] [--secret]",
+    "lando push [--code] [--database] [--files] [--key] [--secret]",
+    "lando acli",
+    "lando drush",
+    "lando composer",
+    "lando mysql",
+    "lando php",
+    "lando db-import",
+    "lando db-export",
+    "recipe: acquia (Landofile config)",
+    "config.acli_version",
+    "config.ah_application_uuid",
+    "config.ah_site_group",
+    "config.cache",
+    "config.composer_version",
+    "config.database",
+    "config.inbox",
+    "config.php",
+    "config.xdebug",
+    "config.build.run_scripts"
+  ]
+}

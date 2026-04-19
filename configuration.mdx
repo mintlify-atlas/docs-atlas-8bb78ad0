@@ -1,0 +1,154 @@
+---
+title: "Acquia Lando recipe configuration: all available options"
+description: "Learn how to configure every option in the Acquia Lando recipe, including PHP version, database, Composer, Acquia CLI, caching, mail, and Xdebug."
+---
+
+A Landofile (`.lando.yml`) is the configuration file that tells Lando how to build and run your local development environment. When you use the `acquia` recipe, the `config` block inside your Landofile controls every aspect of the local stack — from PHP and database versions to optional services like Memcached and MailHog. The recipe provides sensible defaults so you can get started with little configuration, and you can override any option as your project needs evolve.
+
+<Note>
+  Use `lando init` to auto-populate `ah_application_uuid`, `ah_site_group`, `php`, and `database` from your Acquia Cloud account. Setting these values manually can be error-prone, so `lando init` is strongly recommended.
+</Note>
+
+<Warning>
+  After changing any config option in your Landofile, you must run `lando rebuild` for the changes to take effect.
+</Warning>
+
+## Full example Landofile
+
+The following example shows all available config options with their default values.
+
+```yaml
+recipe: acquia
+config:
+  acli_version: latest
+  ah_application_uuid: YOUR-UUID-HERE
+  ah_site_group: mysite
+  build:
+    run_scripts: true
+  cache: true
+  composer_version: '2'
+  database: 'mysql:5.7'
+  drush_uri: 'https://myapp.lndo.site'
+  inbox: true
+  php: '8.3'
+  xdebug: false
+```
+
+## Config options
+
+<ParamField path="config.acli_version" type="string" default="latest">
+  The version of Acquia CLI (`acli`) to install in the appserver. Use `"latest"` to get the most recent stable release, a specific semantic version such as `"1.8.1"` to pin to a known release, or a branch name (e.g., `"main"`) to build `acli` directly from source on GitHub.
+
+  ```yaml
+  # Latest stable release (default)
+  config:
+    acli_version: latest
+
+  # Pin to a specific release
+  config:
+    acli_version: "1.8.1"
+  ```
+</ParamField>
+
+<ParamField path="config.ah_application_uuid" type="string" default="null">
+  The UUID of your Acquia Cloud application. This value is used to set the `AH_SITE_UUID` environment variable inside the appserver and is required for `lando pull` and `lando push` to work correctly. It is automatically populated when you run `lando init`.
+</ParamField>
+
+<ParamField path="config.ah_site_group" type="string" default="null">
+  The Acquia site group (sometimes called the "sitegroup" or subscription name). This value is used to set the `AH_SITE_GROUP` environment variable and to mount the correct Acquia settings include file. It is automatically populated when you run `lando init`.
+</ParamField>
+
+<ParamField path="config.build.run_scripts" type="boolean" default="true">
+  Controls whether `acli pull:run-scripts` is run automatically during `lando start` and `lando rebuild`. This ensures your Drupal site has all required code dependencies in place. Disable it only in the rare cases where the script is not suitable for your project.
+
+  ```yaml
+  config:
+    build:
+      run_scripts: false
+  ```
+</ParamField>
+
+<ParamField path="config.cache" type="boolean" default="true">
+  Enables the Memcached service (version 1.6) as a caching backend. Set to `false` to skip starting Memcached, which can speed up `lando start` if your application does not use it.
+
+  ```yaml
+  config:
+    cache: false
+  ```
+</ParamField>
+
+<ParamField path="config.composer_version" type="string" default="'2'">
+  The Composer version to install in the appserver. Accepts any version string supported by the [Lando PHP service](https://docs.lando.dev/plugins/php/config.html), such as `'2'`, `'1'`, or a pinned release like `'1.10.1'`.
+
+  ```yaml
+  config:
+    composer_version: '1.10.1'
+  ```
+</ParamField>
+
+<ParamField path="config.database" type="string" default="'mysql:5.7'">
+  The database engine and version to use. Accepts `mysql:5.7`, `mysql:8.0`, or `postgres` variants. Acquia Cloud environments typically use MySQL 5.7 or 8.0. Matching your local version to your Acquia Cloud environment reduces the chance of database compatibility issues.
+
+  ```yaml
+  # Use MySQL 8.0
+  config:
+    database: mysql:8.0
+
+  # Use PostgreSQL
+  config:
+    database: postgres:14
+  ```
+</ParamField>
+
+<ParamField path="config.drush" type="string" default="'8.4.10'">
+  The Drush version to install globally in the appserver. Defaults to `8.4.10` (a Phar-based install). For Drush 9+, the recipe installs Drush via Composer instead. Set to `false` to skip Drush installation entirely.
+
+  ```yaml
+  config:
+    drush: '10.x'
+  ```
+
+  <Note>
+    Drush 10 and later recommend a site-local install via Composer rather than a global install. The plugin will surface a warning if you set a version that prefers site-local installation.
+  </Note>
+</ParamField>
+
+<ParamField path="config.drush_uri" type="string">
+  Overrides the `DRUSH_OPTIONS_URI` environment variable in the appserver. By default, Lando derives this value automatically from the proxy URL and the SSL setting of your web server. Set this option when you need Drush to use a specific URL — for example, a custom domain configured in your proxy settings.
+
+  ```yaml
+  config:
+    drush_uri: 'https://custom-uri.lndo.site'
+  ```
+</ParamField>
+
+<ParamField path="config.inbox" type="boolean" default="true">
+  Enables the MailHog service, which intercepts all outgoing email from the appserver so you can inspect it in a browser. Set to `false` if your project does not send email locally and you want to reduce startup time.
+
+  ```yaml
+  config:
+    inbox: false
+  ```
+</ParamField>
+
+<ParamField path="config.php" type="string" default="'8.3'">
+  The PHP version to run in the appserver. The value should match the PHP version used in your Acquia Cloud environment. This is automatically set to the correct value when you run `lando init`.
+
+  ```yaml
+  config:
+    php: '8.1'
+  ```
+</ParamField>
+
+<ParamField path="config.xdebug" type="boolean" default="false">
+  Enables and configures the Xdebug PHP extension in the appserver. Set to `true` to activate Xdebug for step debugging. Refer to the [Lando PHP service documentation](https://docs.lando.dev/plugins/php/config.html#configuring-xdebug) for details on connecting your IDE.
+
+  ```yaml
+  config:
+    xdebug: true
+  ```
+</ParamField>
+
+## Extending and overriding the recipe
+
+If the config options above are not sufficient for your project, Lando recipes support further [extension and overriding](https://docs.lando.dev/landofile/recipes.html#extending-and-overriding-recipes) through the `services` and `tooling` keys in your Landofile. This allows you to customise individual service settings, add new services, or define additional tooling commands without replacing the entire recipe.

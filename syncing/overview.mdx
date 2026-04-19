@@ -1,0 +1,53 @@
+---
+title: "Syncing data between your local Lando and Acquia Cloud"
+description: "Learn how lando pull and lando push let you move code, databases, and files between your local Lando environment and Acquia Cloud."
+---
+
+The Lando Acquia plugin gives you two workflow commands: `lando pull` brings data and files down from Acquia Cloud into your local environment, and `lando push` sends local changes back up. Pull is for getting a copy of a remote environment's state so you can work with real data locally. Push is for deploying — primarily code — back to Acquia Cloud after you've made changes.
+
+## When to use pull vs push
+
+Use `lando pull` when you want to:
+
+- Start a new feature by syncing to a recent copy of the remote database
+- Reproduce a bug that only appears with production-like data
+- Refresh your local files against a remote environment
+
+Use `lando push` when you want to:
+
+- Deploy code changes to a non-production environment on Acquia Cloud
+- Explicitly (and carefully) push a local database or file set to a remote environment
+
+<Note>
+  Only database relationships are currently syncable. NoSQL stores and other non-relational database types are not supported.
+</Note>
+
+## Authentication
+
+Both commands require an Acquia API Client ID and Client Secret. The plugin checks its local credentials cache first. If no credentials are found, it prompts you interactively to enter a Client ID and Secret, or to choose from previously saved key pairs.
+
+You can bypass the cache at any time by passing `--key` and `--secret` directly on the command line:
+
+```bash
+lando pull --key "$ACQUIA_KEY" --secret "$ACQUIA_SECRET"
+lando push --key "$ACQUIA_KEY" --secret "$ACQUIA_SECRET"
+```
+
+## Interactive prompt flow
+
+When you run either command without flags, Lando walks you through three separate prompts — one each for code, database, and files. For each component, you choose a target Acquia environment from a list, or select `none` to skip that component entirely.
+
+For `lando pull`, the default pre-selected environment is `dev`. For `lando push`, code defaults to the best available non-production environment (typically `dev`), while database and files default to `none` to prevent accidental overwrites.
+
+<Warning>
+  When pushing, `--database` and `--files` both default to `none`. Pushing database or file data to a remote environment will overwrite what exists there. Always confirm the target environment before specifying these flags explicitly.
+</Warning>
+
+<CardGroup cols={2}>
+  <Card title="Pulling from Acquia" icon="arrow-down" href="/syncing/pulling">
+    Fetch code, database, and files from an Acquia Cloud environment into your local Lando site.
+  </Card>
+  <Card title="Pushing to Acquia" icon="arrow-up" href="/syncing/pushing">
+    Deploy local code and optionally push database or files to a remote Acquia Cloud environment.
+  </Card>
+</CardGroup>

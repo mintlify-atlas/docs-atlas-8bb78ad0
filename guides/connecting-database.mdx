@@ -1,0 +1,69 @@
+---
+title: "Connect an external database client to Lando Acquia"
+description: "Learn how to use the default database and cache credentials to connect external tools like TablePlus or MySQL Workbench to your local Lando Acquia environment."
+---
+
+Lando automatically configures your Acquia application to connect to its local database and cache services, so most of the time you don't need to do anything. However, when you want to use an external database client like TablePlus, MySQL Workbench, or Sequel Ace, you need to provide connection credentials manually. This guide covers the default credentials and how to find the host port your client needs.
+
+## Default database credentials
+
+The Acquia recipe creates a MySQL database with the following credentials by default. Use these when connecting with an external client from inside the Lando network.
+
+```yaml
+# Database
+database: acquia
+username: acquia
+password: acquia
+host: database
+port: 3306
+```
+
+<Note>
+  The host is `database`, not `localhost`. External clients connecting inside the Lando network must use the service name as the hostname.
+</Note>
+
+## Cache (Memcached) credentials
+
+If your application uses the Memcached cache service, connect to it using these settings:
+
+```yaml
+# Cache
+host: cache
+port: 11211
+```
+
+## Getting credentials dynamically
+
+You can retrieve connection details for all services at any time by running:
+
+```bash
+lando info
+```
+
+This outputs a full breakdown of every service in your environment, including internal hostnames, exposed ports, and credentials.
+
+<Info>
+  Lando also exposes this same data as an environment variable called `LANDO_INFO` inside your containers. It contains a JSON object describing how your application can reach each Lando service — useful for debugging or writing scripts that need to reference service details dynamically.
+</Info>
+
+## Connecting from the host machine
+
+External GUI clients run on your host machine, not inside the Lando network, so they can't reach the `database` hostname directly. Lando forwards each service's port to a random port on `localhost` instead.
+
+To find the forwarded port, run `lando info` and look for the `external_connection` field on the `database` service:
+
+```bash
+lando info
+```
+
+The output includes something like:
+
+```yaml
+- service: database
+  ...
+  external_connection:
+    host: 127.0.0.1
+    port: '32768'
+```
+
+Use `127.0.0.1` as the host and the listed port when configuring your external client. The internal credentials (`acquia` / `acquia` / `acquia`) remain the same.
